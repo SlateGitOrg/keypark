@@ -1,0 +1,37 @@
+# Three simulated days of ADT traffic with the faults the problem statement describes.
+name = "adt-three-days"
+poll_interval = 1.0  # seconds between fetches; the floor on every message's latency
+
+[feed]
+encounters = 4000
+days = 3
+partitions = 4
+malformed = 12
+icu_b_share = 0.05
+
+[faults]
+transient_rate = 0.03
+timeout_share = 0.34
+
+[faults.unmapped_until_hours]
+"ICU-B" = 12
+
+[retry]
+base = 1.0
+cap = 60.0
+dependency_cap = 600.0
+max_attempts = 12
+skip_attempts = 5
+
+[crash]
+partition = 2
+after_seq = 9000
+restart_after = 30.0
+
+[[operator]]
+at_hour = 13
+action = "replay_all"
+
+[[operator]]
+at = "end"
+action = "skip_poison"
